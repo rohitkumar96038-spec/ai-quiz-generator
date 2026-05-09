@@ -9,7 +9,7 @@ def create_app():
     )
 
     # ADD THIS LINE: This is required to encrypt user sessions (logins)
-    app.secret_key = "super_secret_ninja_key_change_this_later"
+    app.secret_key = os.environ.get("SECRET_KEY", "super_secret_ninja_key_change_this_later")
 
     # Initialize the database when the app starts
     from .database import init_db

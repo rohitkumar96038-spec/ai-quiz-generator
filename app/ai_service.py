@@ -1,14 +1,19 @@
+import os
 import json
 from google.genai import Client
 from google.genai import types
+from dotenv import load_dotenv
 
-# Paste your BRAND NEW key inside the quotes below
-client = Client(api_key="AIzaSyBnA1EsbeBEsT2RshBbsUK1BP07TEGJrAY")
+load_dotenv()
 
-def generate_quiz(content, num_questions, question_type="multiple_choice"):
+# Read the API key from the environment variables
+api_key = os.getenv("GEMINI_API_KEY")
+client = Client(api_key=api_key) if api_key else None
+
+def generate_quiz(content, num_questions, question_type="multiple_choice", difficulty="Medium"):
     if question_type == "short_answer":
         prompt = f"""
-        Generate {num_questions} short answer questions based on the following content.
+        Generate {num_questions} {difficulty} difficulty short answer questions based on the following content.
         Return ONLY a valid JSON object. Do not include any introductory text or markdown backticks.
         The answer should be a concise 1-4 word phrase.
         
@@ -27,7 +32,7 @@ def generate_quiz(content, num_questions, question_type="multiple_choice"):
         """
     else:
         prompt = f"""
-        Generate {num_questions} multiple choice questions based on the following content.
+        Generate {num_questions} {difficulty} difficulty multiple choice questions based on the following content.
         Return ONLY a valid JSON object. Do not include any introductory text or markdown backticks.
         
         Format:
@@ -44,6 +49,9 @@ def generate_quiz(content, num_questions, question_type="multiple_choice"):
         Content:
         {content}
         """
+
+    if not client:
+        return {"quiz": [], "error": "Gemini API key is missing. Please add GEMINI_API_KEY to your .env file."}
 
     try:
         # Upgraded to the new 2.5 flash model

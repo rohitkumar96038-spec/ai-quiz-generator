@@ -131,6 +131,7 @@ async function generateQuiz() {
     const topic = document.getElementById("topic").value;
     const num_questions = document.getElementById("num_questions").value || 5;
     const question_type = document.getElementById("question_type").value;
+    const difficulty = document.getElementById("difficulty").value;
 
     if (!topic) {
         alert("Please enter a topic!");
@@ -145,7 +146,7 @@ async function generateQuiz() {
         const response = await fetch("/api/generate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ topic: topic, num_questions: num_questions, question_type: question_type })
+            body: JSON.stringify({ topic: topic, num_questions: num_questions, question_type: question_type, difficulty: difficulty })
         });
 
         const data = await response.json();
@@ -163,6 +164,7 @@ async function generateQuiz() {
 async function uploadFile() {
     const fileInput = document.getElementById("fileInput");
     const question_type = document.getElementById("question_type").value;
+    const difficulty = document.getElementById("difficulty").value;
 
     if (!fileInput.files.length) {
         alert("Please select a file to upload first!");
@@ -172,6 +174,7 @@ async function uploadFile() {
     const formData = new FormData();
     formData.append("file", fileInput.files[0]);
     formData.append("question_type", question_type);
+    formData.append("difficulty", difficulty);
 
     const container = document.getElementById("quizContainer");
     container.innerHTML = "<h3>Reading file and generating quiz...</h3>";
@@ -194,6 +197,7 @@ async function uploadFile() {
 async function generateFromURL() {
     const urlInput = document.getElementById("urlInput").value;
     const question_type = document.getElementById("question_type").value;
+    const difficulty = document.getElementById("difficulty").value;
 
     if (!urlInput) {
         alert("Please enter a URL!");
@@ -208,7 +212,7 @@ async function generateFromURL() {
         const response = await fetch("/api/url", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: urlInput, question_type: question_type })
+            body: JSON.stringify({ url: urlInput, question_type: question_type, difficulty: difficulty })
         });
 
         const data = await response.json();

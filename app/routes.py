@@ -161,7 +161,7 @@ def generate():
     num_questions = data.get("num_questions", 5)
     question_type = data.get("question_type", "multiple_choice")
 
-    quiz_data = generate_quiz(topic, num_questions, question_type)
+    quiz_data = generate_quiz(topic, num_questions, question_type, difficulty)
     
     questions_list = quiz_data.get("quiz", [])
     save_quiz(topic, difficulty, json.dumps(questions_list))
@@ -179,6 +179,7 @@ def upload_file():
         return jsonify({"error": "No selected file"}), 400
 
     question_type = request.form.get("question_type", "multiple_choice")
+    difficulty = request.form.get("difficulty", "Medium")
 
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
@@ -195,10 +196,10 @@ def upload_file():
             for page in reader.pages:
                 text_content += page.extract_text()
 
-        quiz_data = generate_quiz(text_content, 5, question_type)
+        quiz_data = generate_quiz(text_content, 5, question_type, difficulty)
         
         questions_list = quiz_data.get("quiz", [])
-        save_quiz("Uploaded File", "Medium", json.dumps(questions_list))
+        save_quiz("Uploaded File", difficulty, json.dumps(questions_list))
 
         return jsonify(quiz_data)
 
@@ -209,6 +210,7 @@ def generate_from_url():
     data = request.get_json()
     url = data.get("url")
     question_type = data.get("question_type", "multiple_choice")
+    difficulty = data.get("difficulty", "Medium")
     if not url:
         return jsonify({"error": "No URL provided"}), 400
     
@@ -227,9 +229,9 @@ def generate_from_url():
         # Truncate to avoid token limits
         text_content = text_content[:15000]
         
-        quiz_data = generate_quiz(text_content, 5, question_type)
+        quiz_data = generate_quiz(text_content, 5, question_type, difficulty)
         questions_list = quiz_data.get("quiz", [])
-        save_quiz(f"URL: {url[:30]}", "Medium", json.dumps(questions_list))
+        save_quiz(f"URL: {url[:30]}", difficulty, json.dumps(questions_list))
         
         return jsonify(quiz_data)
         
